@@ -77,7 +77,6 @@ function createApp(store, settings) {
       const name = clip(normName(form.name), 30);
       const phone = digits(form.phone).slice(0, 11);
       const kind = PATIENT_KINDS.includes(form.kind) ? form.kind : '';
-      const ward = clip(form.ward, 30);
       const type = INQUIRY_TYPES.includes(form.type) ? form.type : '기타 문의';
       const wish = clip(form.wish, 100);
       const content = clip(form.content, 1000);
@@ -86,13 +85,12 @@ function createApp(store, settings) {
       if (!name) fail('이름을 입력해 주세요.');
       if (phone.length < 10) fail('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
       if (!kind) fail('입원 / 외래 중 하나를 선택해 주세요.');
-      if (kind === '입원' && !ward) fail('입원 중이시면 병동 또는 호실을 입력해 주세요.');
       if (!content) fail('문의 내용을 입력해 주세요.');
 
       for (let tries = 0; ; tries++) {
         const id = newId();
         try {
-          await store.insert({ id, name, phone: fmtPhone(phone), kind, ward, type, wish, content, method, status: '접수' });
+          await store.insert({ id, name, phone: fmtPhone(phone), kind, ward: '', type, wish, content, method, status: '접수' });
           submits.add(ip);
           return { ok: true, id };
         } catch (e) {

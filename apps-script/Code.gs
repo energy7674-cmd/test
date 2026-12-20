@@ -27,7 +27,7 @@ var INQUIRY_TYPES = [
   '기타 문의'
 ];
 var PATIENT_KINDS = ['입원', '외래'];
-var REPLY_METHODS = ['이 화면에서 확인', '전화로 연락', '병실로 방문'];
+var REPLY_METHODS = ['이 화면에서 확인', '전화로 연락'];
 var STATUSES = ['접수', '처리중', '완료'];
 var MAX_FAILED_LOOKUPS = 30; // 10분 동안 허용할 전체 조회 실패 횟수 (무작위 대입 방지)
 
@@ -61,7 +61,6 @@ function submitInquiry(form) {
   var name = normName_(form.name);
   var phone = normPhone_(form.phone);
   var kind = PATIENT_KINDS.indexOf(form.kind) >= 0 ? form.kind : '';
-  var ward = clip_(form.ward, 30);
   var type = INQUIRY_TYPES.indexOf(form.type) >= 0 ? form.type : '기타 문의';
   var wish = clip_(form.wish, 100);
   var content = clip_(form.content, 1000);
@@ -70,7 +69,6 @@ function submitInquiry(form) {
   if (!name) throw new Error('이름을 입력해 주세요.');
   if (phone.length < 10) throw new Error('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
   if (!kind) throw new Error('입원 / 외래 중 하나를 선택해 주세요.');
-  if (kind === '입원' && !ward) throw new Error('입원 중이시면 병동 또는 호실을 입력해 주세요.');
   if (!content) throw new Error('문의 내용을 입력해 주세요.');
 
   var tz = Session.getScriptTimeZone();
@@ -80,13 +78,13 @@ function submitInquiry(form) {
   lock.waitLock(10000);
   try {
     getSheet_(SHEET_INQUIRY).appendRow([
-      id, nowStr_(), name, "'" + fmtPhone_(phone), kind, safe_(ward),
+      id, nowStr_(), name, "'" + fmtPhone_(phone), kind, '',
       type, safe_(wish), safe_(content), method, '접수', '', '', ''
     ]);
   } finally {
     lock.releaseLock();
   }
-  notifyNewInquiry_(name, kind, ward, type, wish || content);
+  notifyNewInquiry_(name, kind, type, wish || content);
   return { ok: true, id: id };
 }
 
@@ -271,14 +269,14 @@ function recordFailure_() {
   cache.put('failed_lookups', String(Number(cache.get('failed_lookups') || 0) + 1), 600);
 }
 
-function notifyNewInquiry_(name, kind, ward, type, text) {
+function notifyNewInquiry_(name, kind, type, text) {
   var to = getSetting_('알림이메일');
   if (!to) return;
   try {
     MailApp.sendEmail({
       to: to,
       subject: '[도수치료 문의] ' + type + ' - ' + maskName_(name),
-      body: '새 문의가 접수되었습니다.\n\n구분: ' + kind + (ward ? ' (' + ward + ')' : '') +
+      body: '새 문의가 접수되었습니다.\n\n구분: ' + kind +
         '\n유형: ' + type + '\n내용: ' + String(text).slice(0, 200) +
         '\n\n처리하기: ' + ScriptApp.getService().getUrl() + '?page=admin'
     });

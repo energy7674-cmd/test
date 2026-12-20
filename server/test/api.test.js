@@ -39,16 +39,16 @@ for (const [label, make] of backends) {
       assert.match(await (await fetch(s.base + '/kiosk')).text(), /var KIOSK = true/);
 
       // 입력 검사
-      let r = await s.call('submitInquiry', { name: '홍길동', phone: '010-1234-5678', kind: '입원', type: '예약 시간 변경', content: 'x' });
-      assert.equal(r.status, 400); assert.match(r.body.error, /병동/);
+      let r;
 
       r = await s.call('submitInquiry', { name: '홍길동', phone: '010-1234-5678', kind: '외래', type: '예약 시간 변경', content: '  ' });
       assert.equal(r.status, 400); assert.match(r.body.error, /문의 내용/);
       assert.doesNotMatch(html, /id="wish"/, '희망 날짜·시간 칸은 없어야 함');
+      assert.doesNotMatch(html, /id="ward"|병실로 방문/, '병동/호실 칸과 병실 방문은 없어야 함');
 
       // 접수 2건
-      r = await s.call('submitInquiry', { name: '홍 길동', phone: '01012345678', kind: '입원', ward: '7병동 712호',
-        type: '일정 변경에 따른 예약 조정 문의', content: '=HYPERLINK("x")', method: '병실로 방문' });
+      r = await s.call('submitInquiry', { name: '홍 길동', phone: '01012345678', kind: '입원', ward: '7병동 712호' /* 보내도 저장되지 않아야 함 */,
+        type: '일정 변경에 따른 예약 조정 문의', content: '=HYPERLINK("x")', method: '병실로 방문' /* 없는 방법 → 기본값 */ });
       assert.equal(r.status, 200, JSON.stringify(r.body)); const id1 = r.body.result.id;
       assert.match(id1, /^\d{4}-[0-9A-F]{4}$/);
       r = await s.call('submitInquiry', { name: '이영희', phone: '010-9876-5432', kind: '외래', type: '없는유형', content: '예약이 언제 되었나요?', method: '전화로 연락' });
@@ -68,6 +68,8 @@ for (const [label, make] of backends) {
       r = await s.call('adminListInquiries', settings.adminPassword, '미처리');
       assert.equal(r.body.result.openCount, 2);
       assert.deepEqual(r.body.result.items.map(x => x.name), ['홍길동', '이영희']);
+      assert.equal(r.body.result.items[0].ward, '', '병동/호실은 저장하지 않음');
+      assert.equal(r.body.result.items[0].method, '이 화면에서 확인', '없어진 병실 방문 → 기본값');
       const second = r.body.result.items[1];
       assert.equal(second.type, '기타 문의');
       assert.equal(second.phone, '010-9876-5432');

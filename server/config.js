@@ -8,7 +8,7 @@ const INQUIRY_TYPES = [
   '기타 문의'
 ];
 const PATIENT_KINDS = ['입원', '외래'];
-const REPLY_METHODS = ['이 화면에서 확인', '전화로 연락', '병실로 방문'];
+const REPLY_METHODS = ['이 화면에서 확인', '전화로 연락'];
 const STATUSES = ['접수', '처리중', '완료'];
 
 // Railway의 Variables(변수) 탭에서 설정합니다

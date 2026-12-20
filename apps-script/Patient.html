@@ -90,10 +90,6 @@
         <? } ?>
       </div>
 
-      <div id="wardBox" class="hidden">
-        <label for="ward">병동 / 호실</label>
-        <input id="ward" placeholder="예: 7병동 712호">
-      </div>
 
       <label for="content">문의 내용</label>
       <textarea id="content" maxlength="1000"></textarea>
@@ -188,18 +184,6 @@
   }
   document.querySelectorAll('input[name=type]').forEach(function (r) { r.onchange = applyTypeHints; });
   applyTypeHints();
-  (function () { var v = document.querySelector('input[name=method][value="병실로 방문"]'); if (v) show(v.closest('.choice'), false); })();
-
-  /* 입원 선택 시 병동/호실 */
-  document.querySelectorAll('input[name=kind]').forEach(function (r) {
-    r.onchange = function () {
-      var inpatient = val('kind') === '입원';
-      show($('wardBox'), inpatient);
-      // '병실로 방문'은 입원 환자에게만 표시
-      var visit = document.querySelector('input[name=method][value="병실로 방문"]');
-      if (visit) { show(visit.closest('.choice'), inpatient); if (!inpatient && visit.checked) document.querySelector('input[name=method]').checked = true; }
-    };
-  });
 
   /* 휴대폰 번호 자동 하이픈 */
   $('phone').addEventListener('input', function () {
@@ -213,13 +197,12 @@
     show($('askError'), false);
     var f = {
       type: val('type'), name: $('name').value.trim(), phone: $('phone').value,
-      kind: val('kind'), ward: $('ward').value.trim(),
+      kind: val('kind'),
       content: $('content').value.trim(), method: val('method')
     };
     if (!f.name) return showErr('askError', '이름을 입력해 주세요.');
     if (f.phone.replace(/\D/g, '').length < 10) return showErr('askError', '휴대폰 번호를 정확히 입력해 주세요.');
     if (!f.kind) return showErr('askError', '입원 / 외래 중 하나를 선택해 주세요.');
-    if (f.kind === '입원' && !f.ward) return showErr('askError', '병동 / 호실을 입력해 주세요.');
     if (!f.content) return showErr('askError', '문의 내용을 입력해 주세요.');
 
     var btn = $('askBtn'); btn.disabled = true; btn.textContent = '접수 중…';
@@ -229,8 +212,7 @@
       $('receiptNo').textContent = '접수번호 ' + r.id;
       $('receiptMsg').textContent =
         f.method === '이 화면에서 확인' ? '치료사가 확인 후 답변을 남겨드립니다.\n위쪽 [답변 확인] 메뉴에서 이름과 휴대폰 뒤 4자리로 확인해 주세요.'
-        : f.method === '전화로 연락' ? '치료사가 확인 후 ' + f.phone + ' 로 연락드리겠습니다.\n[답변 확인] 메뉴에서도 처리 결과를 보실 수 있어요.'
-        : '치료사가 확인 후 ' + f.ward + ' 병실로 찾아뵙겠습니다.\n[답변 확인] 메뉴에서도 처리 결과를 보실 수 있어요.';
+        : '치료사가 확인 후 ' + f.phone + ' 로 연락드리겠습니다.\n[답변 확인] 메뉴에서도 처리 결과를 보실 수 있어요.';
       show($('askForm'), false); show($('receipt'), true); window.scrollTo(0, 0);
       if (KIOSK) startKioskReset();
     }).catch(function (e) {
@@ -241,8 +223,7 @@
 
   function resetAsk() {
     clearInterval(resetTimer); $('kioskHint').textContent = '';
-    $('askForm').reset(); applyTypeHints(); show($('wardBox'), false);
-    var visit = document.querySelector('input[name=method][value="병실로 방문"]'); if (visit) show(visit.closest('.choice'), false);
+    $('askForm').reset(); applyTypeHints();
     show($('receipt'), false); show($('askForm'), true); window.scrollTo(0, 0);
     if (KIOSK) { lastName = lastPhone = ''; $('cName').value = $('cPhone4').value = ''; show($('result'), false); }
   }
