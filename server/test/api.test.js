@@ -42,9 +42,13 @@ for (const [label, make] of backends) {
       let r = await s.call('submitInquiry', { name: '홍길동', phone: '010-1234-5678', kind: '입원', type: '예약 시간 변경', content: 'x' });
       assert.equal(r.status, 400); assert.match(r.body.error, /병동/);
 
+      r = await s.call('submitInquiry', { name: '홍길동', phone: '010-1234-5678', kind: '외래', type: '예약 시간 변경', content: '  ' });
+      assert.equal(r.status, 400); assert.match(r.body.error, /문의 내용/);
+      assert.doesNotMatch(html, /id="wish"/, '희망 날짜·시간 칸은 없어야 함');
+
       // 접수 2건
       r = await s.call('submitInquiry', { name: '홍 길동', phone: '01012345678', kind: '입원', ward: '7병동 712호',
-        type: '일정 변경에 따른 예약 조정 문의', wish: '12월 24일 오전 퇴원', content: '=HYPERLINK("x")', method: '병실로 방문' });
+        type: '일정 변경에 따른 예약 조정 문의', content: '=HYPERLINK("x")', method: '병실로 방문' });
       assert.equal(r.status, 200, JSON.stringify(r.body)); const id1 = r.body.result.id;
       assert.match(id1, /^\d{4}-[0-9A-F]{4}$/);
       r = await s.call('submitInquiry', { name: '이영희', phone: '010-9876-5432', kind: '외래', type: '없는유형', content: '예약이 언제 되었나요?', method: '전화로 연락' });

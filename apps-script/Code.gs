@@ -71,7 +71,7 @@ function submitInquiry(form) {
   if (phone.length < 10) throw new Error('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
   if (!kind) throw new Error('입원 / 외래 중 하나를 선택해 주세요.');
   if (kind === '입원' && !ward) throw new Error('입원 중이시면 병동 또는 호실을 입력해 주세요.');
-  if (!content && !wish) throw new Error('문의 내용을 입력해 주세요.');
+  if (!content) throw new Error('문의 내용을 입력해 주세요.');
 
   var tz = Session.getScriptTimeZone();
   var id = Utilities.formatDate(new Date(), tz, 'MMdd') + '-' + Utilities.getUuid().slice(0, 4).toUpperCase();

@@ -87,7 +87,7 @@ function createApp(store, settings) {
       if (phone.length < 10) fail('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
       if (!kind) fail('입원 / 외래 중 하나를 선택해 주세요.');
       if (kind === '입원' && !ward) fail('입원 중이시면 병동 또는 호실을 입력해 주세요.');
-      if (!content && !wish) fail('문의 내용을 입력해 주세요.');
+      if (!content) fail('문의 내용을 입력해 주세요.');
 
       for (let tries = 0; ; tries++) {
         const id = newId();

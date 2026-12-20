@@ -95,10 +95,7 @@
         <input id="ward" placeholder="예: 7병동 712호">
       </div>
 
-      <label for="wish"><span id="wishLabel">희망하시는 날짜·시간</span> <span class="opt">(선택)</span></label>
-      <input id="wish" maxlength="100">
-
-      <label for="content">문의 내용 <span class="opt" id="contentOpt">(선택)</span></label>
+      <label for="content">문의 내용</label>
       <textarea id="content" maxlength="1000"></textarea>
 
       <span class="label">답변 받는 방법</span>
@@ -150,14 +147,14 @@
   var KIOSK = <?= kiosk ? 'true' : 'false' ?>;   // ?kiosk=1 : 데스크 태블릿용 (자동으로 처음 화면 복귀)
   var lastPhone = '', lastName = '', resetTimer = null;
 
-  // 문의 유형별 안내 문구 (순서 = 서버의 INQUIRY_TYPES)
+  // 문의 유형별 예시 문구 (순서 = 서버의 INQUIRY_TYPES)
   var TYPE_HINTS = {
-    '도수치료 예약 신청 / 예약 일정 문의': ['희망하시는 날짜·시간', '예: 평일 오후 / 12월 22일 이후', '예: 도수치료를 받고 싶어요. 예약이 언제 되었는지 알고 싶어요.'],
-    '예약 시간 변경':                     ['바꾸고 싶은 날짜·시간', '예: 23일 14시 → 24일 오전', '예: 23일 검사가 잡혀서 시간을 바꾸고 싶어요.'],
-    '담당 치료사 문의':                   ['희망하시는 치료사·시간', '예: 여자 선생님 / 오전 시간', '예: 담당 선생님이 누구신지 알고 싶어요. / 선생님을 바꾸고 싶어요.'],
-    '일정 변경에 따른 예약 조정 문의':      ['변경된 일정', '예: 퇴원이 12월 24일로 앞당겨짐 / 23일 검사 일정이 생김', '예: 일정이 바뀌어서 남은 치료 예약을 조정하고 싶어요.'],
-    '예약 취소':                         ['취소할 예약 날짜·시간', '예: 12월 23일 14시', '취소 사유 (선택)'],
-    '기타 문의':                         ['관련 날짜·시간', '', '궁금하신 점을 적어 주세요.']
+    '도수치료 예약 신청 / 예약 일정 문의': '예: 도수치료를 받고 싶어요. 예약이 언제 되었는지 알고 싶어요.',
+    '예약 시간 변경':                     '예: 23일 14시 예약을 24일 오전으로 바꾸고 싶어요.',
+    '담당 치료사 문의':                   '예: 담당 선생님이 누구신지 알고 싶어요. / 선생님을 바꾸고 싶어요.',
+    '일정 변경에 따른 예약 조정 문의':      '예: 퇴원이 24일로 앞당겨져서 남은 치료 예약을 조정하고 싶어요.',
+    '예약 취소':                         '예: 12월 23일 14시 예약을 취소하고 싶어요.',
+    '기타 문의':                         '궁금하신 점을 적어 주세요.'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -187,9 +184,7 @@
 
   /* 문의 유형에 따라 안내 문구 변경 */
   function applyTypeHints() {
-    var h = TYPE_HINTS[val('type')] || TYPE_HINTS['기타 문의'];
-    $('wishLabel').textContent = h[0]; $('wish').placeholder = h[1]; $('content').placeholder = h[2];
-    $('contentOpt').textContent = val('type') === '기타 문의' ? '' : '(선택)';
+    $('content').placeholder = TYPE_HINTS[val('type')] || TYPE_HINTS['기타 문의'];
   }
   document.querySelectorAll('input[name=type]').forEach(function (r) { r.onchange = applyTypeHints; });
   applyTypeHints();
@@ -218,14 +213,14 @@
     show($('askError'), false);
     var f = {
       type: val('type'), name: $('name').value.trim(), phone: $('phone').value,
-      kind: val('kind'), ward: $('ward').value.trim(), wish: $('wish').value.trim(),
+      kind: val('kind'), ward: $('ward').value.trim(),
       content: $('content').value.trim(), method: val('method')
     };
     if (!f.name) return showErr('askError', '이름을 입력해 주세요.');
     if (f.phone.replace(/\D/g, '').length < 10) return showErr('askError', '휴대폰 번호를 정확히 입력해 주세요.');
     if (!f.kind) return showErr('askError', '입원 / 외래 중 하나를 선택해 주세요.');
     if (f.kind === '입원' && !f.ward) return showErr('askError', '병동 / 호실을 입력해 주세요.');
-    if (!f.wish && !f.content) return showErr('askError', '날짜·시간이나 문의 내용 중 하나는 적어 주세요.');
+    if (!f.content) return showErr('askError', '문의 내용을 입력해 주세요.');
 
     var btn = $('askBtn'); btn.disabled = true; btn.textContent = '접수 중…';
     call('submitInquiry', [f]).then(function (r) {
