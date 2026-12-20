@@ -1,0 +1,18 @@
+{
+  "name": "dosu-inquiry-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "도수치료실 문의 접수 시스템 (Railway 서버 버전)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test server/test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

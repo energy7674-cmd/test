@@ -75,7 +75,8 @@
       <input id="handler" placeholder="예: 김치료" style="width:130px">
       <input id="search" placeholder="이름·병동 검색" style="width:170px">
       <span class="spacer"></span>
-      <a id="sheetLink" target="_blank" class="meta">스프레드시트 열기 ↗</a>
+      <a id="sheetLink" target="_blank" class="meta hidden">스프레드시트 열기 ↗</a>
+      <button class="ghost hidden" id="exportBtn">엑셀(CSV) 내려받기</button>
       <button class="ghost" id="refreshBtn">새로고침</button>
     </div>
     <div id="inqList"></div>
@@ -154,11 +155,22 @@
     };
   });
   $('refreshBtn').onclick = load;
+  $('exportBtn').onclick = function () {
+    var b = this; b.disabled = true;
+    call('adminExportCsv', [pw]).then(function (csv) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'dosu-inquiries-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(handleErr).then(function () { b.disabled = false; });
+  };
 
   function load() {
     call('adminListInquiries', [pw, tab]).then(function (res) {
       items = res.items;
-      $('sheetLink').href = res.sheetUrl;
+      // 구글 버전: 스프레드시트 링크 / 서버 버전: CSV 내려받기
+      if (res.sheetUrl) $('sheetLink').href = res.sheetUrl;
+      show($('sheetLink'), !!res.sheetUrl); show($('exportBtn'), !!res.exportCsv);
       var c = $('openCount'); c.textContent = res.openCount; show(c, res.openCount > 0);
       document.title = (res.openCount ? '(' + res.openCount + ') ' : '') + '문의 관리';
       $('lastSync').textContent = '갱신 ' + new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' });
