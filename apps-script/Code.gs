@@ -21,7 +21,7 @@ INQUIRY_HEADERS.forEach(function (h, i) { COL[h] = i + 1; });
 var INQUIRY_TYPES = [
   '도수치료 예약 신청 / 예약 일정 문의',
   '예약 시간 변경',
-  '담당 치료사 변경',
+  '담당 치료사 문의',
   '퇴원 일정 변경에 따른 예약 조정',
   '예약 취소',
   '기타 문의'
