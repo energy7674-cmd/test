@@ -5,229 +5,298 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --main:#2f6f8f; --main-soft:#e6f1f6; --ink:#1f2a30; --sub:#5b6b73; --line:#d8e2e7; --ok:#2e7d4f; --warn:#b26a00; --bg:#f6f9fa; }
+  :root { --main:#2f6f8f; --soft:#e6f1f6; --ink:#1f2a30; --sub:#5b6b73; --line:#d8e2e7; --ok:#2e7d4f; --warn:#b26a00; --bg:#f6f9fa; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
          background:var(--bg); color:var(--ink); font-size:18px; line-height:1.55; }
-  header { background:var(--main); color:#fff; padding:20px 20px 18px; }
+  header { background:var(--main); color:#fff; padding:20px 20px 0; }
   header h1 { margin:0; font-size:22px; }
-  header p { margin:4px 0 0; opacity:.9; font-size:15px; }
+  header p { margin:4px 0 14px; opacity:.9; font-size:15px; }
+  nav { display:flex; max-width:560px; margin:0 auto; }
+  nav button { flex:1; background:transparent; color:#d7e8f0; border:0; border-bottom:4px solid transparent; font-size:18px; font-weight:700; padding:12px 0; margin:0; border-radius:0; width:auto; }
+  nav button.on { color:#fff; border-bottom-color:#fff; }
   main { max-width:560px; margin:0 auto; padding:18px 16px 48px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
-  h2 { font-size:19px; margin:0 0 12px; }
-  label { display:block; font-weight:600; margin:14px 0 6px; font-size:17px; }
-  input, select, textarea { width:100%; font-size:19px; padding:14px; border:1.5px solid #b9c8cf; border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; }
-  input:focus, select:focus, textarea:focus { outline:3px solid #9cc6da; border-color:var(--main); }
-  textarea { min-height:130px; resize:vertical; }
-  button { width:100%; font-size:19px; font-weight:700; padding:16px; border:0; border-radius:12px; background:var(--main); color:#fff; margin-top:18px; cursor:pointer; font-family:inherit; }
+  h2 { font-size:19px; margin:0 0 4px; }
+  label, .label { display:block; font-weight:700; margin:20px 0 8px; font-size:17px; }
+  .opt { font-weight:400; color:var(--sub); font-size:15px; }
+  input, textarea { width:100%; font-size:19px; padding:14px; border:1.5px solid #b9c8cf; border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; }
+  input:focus, textarea:focus { outline:3px solid #9cc6da; border-color:var(--main); }
+  textarea { min-height:110px; resize:vertical; }
+  button { width:100%; font-size:19px; font-weight:700; padding:16px; border:0; border-radius:12px; background:var(--main); color:#fff; margin-top:22px; cursor:pointer; font-family:inherit; }
   button.secondary { background:#fff; color:var(--main); border:1.5px solid var(--main); }
   button:disabled { opacity:.6; }
+  /* 큰 선택 버튼 */
+  .choices { display:grid; gap:8px; }
+  .choices.two { grid-template-columns:1fr 1fr; }
+  .choices.three { display:flex; } .choices.three .choice { flex:1; } .choices.three .choice span { height:100%; display:flex; align-items:center; justify-content:center; }
+  .choice { position:relative; margin:0; font-weight:400; font-size:inherit; }
+  .choice input { position:absolute; opacity:0; width:1px; height:1px; }
+  .choice span { display:block; border:1.5px solid #b9c8cf; border-radius:10px; padding:13px 14px; font-size:17px; background:#fff; cursor:pointer; text-align:left; }
+  .choices.two .choice span, .choices.three .choice span { text-align:center; padding:13px 6px; }
+  .choice input:checked + span { border:2px solid var(--main); background:var(--soft); font-weight:700; color:var(--main); }
+  .choice input:focus-visible + span { outline:3px solid #9cc6da; }
   .hint { color:var(--sub); font-size:15px; margin:6px 0 0; }
   .error { background:#fdecea; color:#a3261b; border-radius:10px; padding:12px 14px; margin-top:14px; font-size:16px; }
-  .success { background:#e8f5ec; color:var(--ok); border-radius:10px; padding:14px; font-size:17px; }
-  .appt { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:10px; }
-  .appt.next { border:2px solid var(--main); background:var(--main-soft); }
-  .appt .when { font-size:21px; font-weight:700; }
-  .appt .meta { color:var(--sub); font-size:16px; margin-top:2px; }
-  .appt .memo { margin-top:8px; font-size:16px; background:#fff8e6; border-radius:8px; padding:8px 10px; }
-  .badge { display:inline-block; font-size:14px; font-weight:700; padding:2px 10px; border-radius:20px; background:#eef2f4; color:var(--sub); vertical-align:middle; margin-left:6px; }
-  .badge.next { background:var(--main); color:#fff; }
-  .badge.cancel { background:#fdecea; color:#a3261b; }
-  .badge.done { background:#e8f5ec; color:var(--ok); }
-  .badge.wait { background:#fff3e0; color:var(--warn); }
-  .inq { border-top:1px solid var(--line); padding:12px 0; }
-  .inq:first-of-type { border-top:0; }
-  .inq .q { font-size:16px; color:var(--sub); }
-  .inq .a { margin-top:8px; background:var(--main-soft); border-radius:10px; padding:10px 12px; font-size:17px; white-space:pre-wrap; }
-  .empty { color:var(--sub); font-size:17px; padding:8px 0; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-  .topbar .who { font-size:19px; font-weight:700; }
-  .link { background:none; color:var(--main); width:auto; margin:0; padding:4px 0; font-size:16px; font-weight:600; text-decoration:underline; }
-  .hidden { display:none; }
+  .receipt { text-align:center; }
+  .receipt .big { font-size:46px; }
+  .receipt .no { font-size:26px; font-weight:800; letter-spacing:1px; color:var(--main); background:var(--soft); border-radius:10px; padding:8px; margin:12px 0; }
+  .inq { border-top:1px solid var(--line); padding:14px 0; }
+  .inq:first-child { border-top:0; padding-top:0; }
+  .inq .q { font-size:15px; color:var(--sub); }
+  .inq .t { font-weight:700; margin-top:2px; }
+  .inq .a { margin-top:8px; background:var(--soft); border-radius:10px; padding:10px 12px; font-size:17px; white-space:pre-wrap; }
+  .inq .w { margin-top:8px; background:#fff8e6; border-radius:10px; padding:10px 12px; font-size:16px; color:#6d4c00; }
+  .badge { display:inline-block; font-size:14px; font-weight:700; padding:2px 10px; border-radius:20px; margin-left:6px; vertical-align:middle; }
+  .b-done { background:#e8f5ec; color:var(--ok); } .b-wait { background:#fff3e0; color:var(--warn); }
+  .empty { color:var(--sub); }
+  .hidden { display:none !important; }
   .phone { display:block; text-align:center; font-size:17px; color:var(--main); font-weight:700; text-decoration:none; margin-top:6px; }
+  .pre { white-space:pre-wrap; }
 </style>
 </head>
 <body>
 <header>
   <h1><?= hospitalName ?></h1>
-  <p>치료 일정 확인 · 문의하기</p>
+  <p>데스크에 직접 묻지 않으셔도 됩니다. 남겨 주시면 치료사가 확인 후 답변드려요.</p>
+  <nav>
+    <button type="button" class="on" data-tab="ask">문의 남기기</button>
+    <button type="button" data-tab="check">답변 확인</button>
+  </nav>
 </header>
 
 <main>
-  <!-- 1. 본인 확인 -->
-  <section id="loginView" class="card">
-    <h2>본인 확인</h2>
-    <form id="loginForm" autocomplete="off">
+  <!-- ========== 문의 남기기 ========== -->
+  <section id="askView">
+    <form id="askForm" class="card" autocomplete="off" novalidate>
+      <h2>무엇을 도와드릴까요?</h2>
+      <div class="choices" id="typeChoices">
+        <? for (var i = 0; i < inquiryTypes.length; i++) { ?>
+          <label class="choice"><input type="radio" name="type" value="<?= inquiryTypes[i] ?>"<?= i === 0 ? ' checked' : '' ?>><span><?= inquiryTypes[i] ?></span></label>
+        <? } ?>
+      </div>
+
       <label for="name">이름</label>
-      <input id="name" name="name" placeholder="예: 홍길동" required>
-      <label for="phone4">휴대폰 번호 뒤 4자리</label>
-      <input id="phone4" name="phone4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="예: 1234" required>
-      <p class="hint">치료실에 등록하신 번호의 마지막 4자리입니다.</p>
-      <button type="submit" id="loginBtn">내 치료 일정 보기</button>
-      <div id="loginError" class="error hidden"></div>
+      <input id="name" placeholder="예: 홍길동">
+
+      <label for="phone">휴대폰 번호</label>
+      <input id="phone" type="tel" inputmode="numeric" placeholder="예: 010-1234-5678">
+      <p class="hint">답변 확인과 연락에 사용됩니다.</p>
+
+      <span class="label">입원 / 외래</span>
+      <div class="choices two">
+        <? for (var i = 0; i < patientKinds.length; i++) { ?>
+          <label class="choice"><input type="radio" name="kind" value="<?= patientKinds[i] ?>"><span><?= patientKinds[i] ?></span></label>
+        <? } ?>
+      </div>
+
+      <div id="wardBox" class="hidden">
+        <label for="ward">병동 / 호실</label>
+        <input id="ward" placeholder="예: 7병동 712호">
+      </div>
+
+      <label for="wish"><span id="wishLabel">희망하시는 날짜·시간</span> <span class="opt">(선택)</span></label>
+      <input id="wish" maxlength="100">
+
+      <label for="content">문의 내용 <span class="opt" id="contentOpt">(선택)</span></label>
+      <textarea id="content" maxlength="1000"></textarea>
+
+      <span class="label">답변 받는 방법</span>
+      <div class="choices three">
+        <? for (var i = 0; i < replyMethods.length; i++) { ?>
+          <label class="choice"><input type="radio" name="method" value="<?= replyMethods[i] ?>"<?= i === 0 ? ' checked' : '' ?>><span><?= replyMethods[i] ?></span></label>
+        <? } ?>
+      </div>
+
+      <button type="submit" id="askBtn">문의 접수하기</button>
+      <div id="askError" class="error hidden"></div>
     </form>
+
+    <div id="receipt" class="card receipt hidden">
+      <div class="big">✅</div>
+      <h2>문의가 접수되었습니다</h2>
+      <div class="no" id="receiptNo"></div>
+      <p class="pre" id="receiptMsg"></p>
+      <button type="button" class="secondary" id="goCheckBtn">답변 확인하러 가기</button>
+      <button type="button" id="newBtn">처음으로</button>
+      <p class="hint" id="kioskHint"></p>
+    </div>
   </section>
 
-  <!-- 2. 일정 / 문의 -->
-  <section id="mainView" class="hidden">
-    <div class="topbar">
-      <span class="who" id="whoName"></span>
-      <button class="link" id="logoutBtn" type="button">다른 분 조회</button>
+  <!-- ========== 답변 확인 ========== -->
+  <section id="checkView" class="hidden">
+    <form id="checkForm" class="card" autocomplete="off" novalidate>
+      <h2>내 문의 답변 확인</h2>
+      <label for="cName">이름</label>
+      <input id="cName" placeholder="예: 홍길동">
+      <label for="cPhone4">휴대폰 번호 뒤 4자리</label>
+      <input id="cPhone4" inputmode="numeric" maxlength="4" placeholder="예: 5678">
+      <button type="submit" id="checkBtn">답변 확인</button>
+      <div id="checkError" class="error hidden"></div>
+    </form>
+    <div id="result" class="card hidden">
+      <h2 id="resultTitle" style="margin-bottom:14px"></h2>
+      <div id="resultList"></div>
     </div>
-
-    <div class="card">
-      <h2>예정된 치료 일정</h2>
-      <div id="apptList"></div>
-    </div>
-
-    <div class="card" id="inquiryCard">
-      <h2>치료사에게 문의하기</h2>
-      <form id="inqForm">
-        <label for="inqType">문의 종류</label>
-        <select id="inqType">
-          <? for (var i = 0; i < inquiryTypes.length; i++) { ?>
-            <option><?= inquiryTypes[i] ?></option>
-          <? } ?>
-        </select>
-        <label for="inqContent">문의 내용</label>
-        <textarea id="inqContent" maxlength="1000" placeholder="예: 다음 주 화요일 치료를 오후로 바꿀 수 있을까요?" required></textarea>
-        <p class="hint">치료사가 확인 후 이 화면에 답변을 남겨드립니다.</p>
-        <button type="submit" id="inqBtn">문의 보내기</button>
-        <div id="inqError" class="error hidden"></div>
-      </form>
-      <div id="inqDone" class="success hidden"></div>
-    </div>
-
-    <div class="card">
-      <h2>내 문의 내역</h2>
-      <div id="inqList"></div>
-    </div>
-
-    <? if (deskPhone) { ?>
-      <p class="hint" style="text-align:center">급하신 경우 치료실로 전화 주세요</p>
-      <a class="phone" href="tel:<?= deskPhone ?>">☎ <?= deskPhone ?></a>
-    <? } ?>
   </section>
+
+  <? if (deskPhone) { ?>
+    <p class="hint" style="text-align:center">급하신 경우 치료실로 전화 주세요</p>
+    <a class="phone" href="tel:<?= deskPhone ?>">☎ <?= deskPhone ?></a>
+  <? } ?>
 </main>
 
 <script>
-  var me = null; // { name, phone4 }
+  var KIOSK = <?= kiosk ? 'true' : 'false' ?>;   // ?kiosk=1 : 데스크 태블릿용 (자동으로 처음 화면 복귀)
+  var lastPhone = '', lastName = '', resetTimer = null;
+
+  // 문의 유형별 안내 문구 (순서 = 서버의 INQUIRY_TYPES)
+  var TYPE_HINTS = {
+    '도수치료 예약 신청 / 예약 일정 문의': ['희망하시는 날짜·시간', '예: 평일 오후 / 12월 22일 이후', '예: 도수치료를 받고 싶어요. 예약이 언제 되었는지 알고 싶어요.'],
+    '예약 시간 변경':                     ['바꾸고 싶은 날짜·시간', '예: 23일 14시 → 24일 오전', '예: 23일 검사가 잡혀서 시간을 바꾸고 싶어요.'],
+    '담당 치료사 변경':                   ['희망하시는 치료사·시간', '예: 여자 선생님 / 오전 시간', '변경을 원하시는 이유가 있으면 편하게 적어 주세요.'],
+    '퇴원 일정 변경에 따른 예약 조정':      ['변경된 퇴원 날짜', '예: 12월 24일 오전 퇴원', '예: 퇴원이 앞당겨졌어요. 퇴원 전에 치료를 받을 수 있을까요? 퇴원 후 외래로 이어서 받고 싶어요.'],
+    '예약 취소':                         ['취소할 예약 날짜·시간', '예: 12월 23일 14시', '취소 사유 (선택)'],
+    '기타 문의':                         ['관련 날짜·시간', '', '궁금하신 점을 적어 주세요.']
+  };
 
   function $(id) { return document.getElementById(id); }
   function show(el, on) { el.classList.toggle('hidden', !on); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-    });
-  }
-  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, ''); }
-
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''); }
+  function showErr(id, msg) { var el = $(id); el.textContent = msg; show(el, true); el.scrollIntoView({ block:'center', behavior:'smooth' }); }
   function call(fn, args) {
-    return new Promise(function (resolve, reject) {
-      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    return new Promise(function (res, rej) {
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
       r[fn].apply(r, args);
     });
   }
 
-  $('loginForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var name = $('name').value.trim(), phone4 = $('phone4').value.trim();
-    if (!/^\d{4}$/.test(phone4)) { showErr('loginError', '휴대폰 번호 뒤 4자리 숫자를 입력해 주세요.'); return; }
-    load(name, phone4);
+  // 입력을 고치면 오류 문구 숨김
+  $('askForm').addEventListener('input', function () { show($('askError'), false); });
+  $('askForm').addEventListener('change', function () { show($('askError'), false); });
+
+  /* 탭 */
+  function setTab(t) {
+    document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    show($('askView'), t === 'ask'); show($('checkView'), t === 'check');
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.tab); }; });
+
+  /* 문의 유형에 따라 안내 문구 변경 */
+  function applyTypeHints() {
+    var h = TYPE_HINTS[val('type')] || TYPE_HINTS['기타 문의'];
+    $('wishLabel').textContent = h[0]; $('wish').placeholder = h[1]; $('content').placeholder = h[2];
+    $('contentOpt').textContent = val('type') === '기타 문의' ? '' : '(선택)';
+  }
+  document.querySelectorAll('input[name=type]').forEach(function (r) { r.onchange = applyTypeHints; });
+  applyTypeHints();
+  (function () { var v = document.querySelector('input[name=method][value="병실로 방문"]'); if (v) show(v.closest('.choice'), false); })();
+
+  /* 입원 선택 시 병동/호실 */
+  document.querySelectorAll('input[name=kind]').forEach(function (r) {
+    r.onchange = function () {
+      var inpatient = val('kind') === '입원';
+      show($('wardBox'), inpatient);
+      // '병실로 방문'은 입원 환자에게만 표시
+      var visit = document.querySelector('input[name=method][value="병실로 방문"]');
+      if (visit) { show(visit.closest('.choice'), inpatient); if (!inpatient && visit.checked) document.querySelector('input[name=method]').checked = true; }
+    };
   });
 
-  function load(name, phone4) {
-    var btn = $('loginBtn');
-    btn.disabled = true; btn.textContent = '조회 중…';
-    show($('loginError'), false);
-    call('patientLookup', [name, phone4]).then(function (res) {
-      btn.disabled = false; btn.textContent = '내 치료 일정 보기';
-      if (!res.found) {
-        showErr('loginError', '일치하는 정보를 찾지 못했습니다. 이름과 번호를 다시 확인해 주세요. 계속 안 되면 치료실 데스크에 문의해 주세요.');
-        return;
-      }
-      me = { name: name, phone4: phone4 };
-      render(res);
-      show($('loginView'), false); show($('mainView'), true);
-      window.scrollTo(0, 0);
-    }).catch(function (e) {
-      btn.disabled = false; btn.textContent = '내 치료 일정 보기';
-      showErr('loginError', errMsg(e));
-    });
-  }
+  /* 휴대폰 번호 자동 하이픈 */
+  $('phone').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 11);
+    this.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+  });
 
-  function render(res) {
-    $('whoName').textContent = res.name + ' 님';
-    var appts = res.appointments || [];
-    var nextIdx = -1;
-    for (var i = 0; i < appts.length; i++) if (appts[i].status === '예정') { nextIdx = i; break; }
-
-    $('apptList').innerHTML = appts.length ? appts.map(function (a, i) {
-      var badge = a.status === '취소' ? '<span class="badge cancel">취소됨</span>'
-                : a.status === '완료' ? '<span class="badge done">완료</span>'
-                : i === nextIdx ? '<span class="badge next">다음 치료</span>'
-                : a.status !== '예정' ? '<span class="badge">' + esc(a.status) + '</span>' : '';
-      return '<div class="appt' + (i === nextIdx ? ' next' : '') + '">' +
-        '<div class="when">' + esc(fmtDate(a.date, a.weekday)) + ' ' + esc(a.time) + badge + '</div>' +
-        '<div class="meta">' + esc([a.treatment, a.therapist && ('담당 ' + a.therapist + ' 선생님')].filter(Boolean).join(' · ')) + '</div>' +
-        (a.memo ? '<div class="memo">📌 ' + esc(a.memo) + '</div>' : '') +
-      '</div>';
-    }).join('') : '<p class="empty">앞으로 예정된 치료 일정이 없습니다.</p>';
-
-    var inqs = res.inquiries || [];
-    $('inqList').innerHTML = inqs.length ? inqs.map(function (q) {
-      var b = q.status === '완료' ? '<span class="badge done">답변 완료</span>'
-            : q.status === '처리중' ? '<span class="badge wait">확인 중</span>'
-            : '<span class="badge wait">접수됨</span>';
-      return '<div class="inq">' +
-        '<div class="q">' + esc(q.createdAt) + ' · ' + esc(q.type) + b + '</div>' +
-        '<div>' + esc(q.content) + '</div>' +
-        (q.answer ? '<div class="a"><b>치료사 답변</b>\n' + esc(q.answer) + '</div>' : '') +
-      '</div>';
-    }).join('') : '<p class="empty">아직 남기신 문의가 없습니다.</p>';
-  }
-
-  function fmtDate(iso, wd) {
-    var p = iso.split('-');
-    var label = Number(p[1]) + '월 ' + Number(p[2]) + '일 (' + wd + ')';
-    var t = new Date(), today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
-    var tm = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
-    var tomorrow = tm.getFullYear() + '-' + pad(tm.getMonth() + 1) + '-' + pad(tm.getDate());
-    if (iso === today) return '오늘 · ' + label;
-    if (iso === tomorrow) return '내일 · ' + label;
-    return label;
-  }
-  function pad(n) { return n < 10 ? '0' + n : '' + n; }
-
-  $('inqForm').addEventListener('submit', function (ev) {
+  /* 문의 접수 */
+  $('askForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var content = $('inqContent').value.trim();
-    if (!content) { showErr('inqError', '문의 내용을 입력해 주세요.'); return; }
-    var btn = $('inqBtn');
-    btn.disabled = true; btn.textContent = '보내는 중…';
-    show($('inqError'), false);
-    call('submitInquiry', [me.name, me.phone4, $('inqType').value, content]).then(function (r) {
-      btn.disabled = false; btn.textContent = '문의 보내기';
-      $('inqContent').value = '';
-      $('inqDone').innerHTML = '✅ 문의가 접수되었습니다. (접수번호 ' + esc(r.id) + ')<br>치료사가 확인 후 답변드릴게요. 답변은 이 화면의 <b>내 문의 내역</b>에서 확인하실 수 있습니다.' +
-        '<button type="button" class="secondary" id="moreBtn">문의 더 남기기</button>';
-      show($('inqForm'), false); show($('inqDone'), true);
-      $('moreBtn').onclick = function () { show($('inqDone'), false); show($('inqForm'), true); };
-      return call('patientLookup', [me.name, me.phone4]).then(render);
+    show($('askError'), false);
+    var f = {
+      type: val('type'), name: $('name').value.trim(), phone: $('phone').value,
+      kind: val('kind'), ward: $('ward').value.trim(), wish: $('wish').value.trim(),
+      content: $('content').value.trim(), method: val('method')
+    };
+    if (!f.name) return showErr('askError', '이름을 입력해 주세요.');
+    if (f.phone.replace(/\D/g, '').length < 10) return showErr('askError', '휴대폰 번호를 정확히 입력해 주세요.');
+    if (!f.kind) return showErr('askError', '입원 / 외래 중 하나를 선택해 주세요.');
+    if (f.kind === '입원' && !f.ward) return showErr('askError', '병동 / 호실을 입력해 주세요.');
+    if (!f.wish && !f.content) return showErr('askError', '날짜·시간이나 문의 내용 중 하나는 적어 주세요.');
+
+    var btn = $('askBtn'); btn.disabled = true; btn.textContent = '접수 중…';
+    call('submitInquiry', [f]).then(function (r) {
+      btn.disabled = false; btn.textContent = '문의 접수하기';
+      lastName = f.name; lastPhone = f.phone.replace(/\D/g, '').slice(-4);
+      $('receiptNo').textContent = '접수번호 ' + r.id;
+      $('receiptMsg').textContent =
+        f.method === '이 화면에서 확인' ? '치료사가 확인 후 답변을 남겨드립니다.\n위쪽 [답변 확인] 메뉴에서 이름과 휴대폰 뒤 4자리로 확인해 주세요.'
+        : f.method === '전화로 연락' ? '치료사가 확인 후 ' + f.phone + ' 로 연락드리겠습니다.\n[답변 확인] 메뉴에서도 처리 결과를 보실 수 있어요.'
+        : '치료사가 확인 후 ' + f.ward + ' 병실로 찾아뵙겠습니다.\n[답변 확인] 메뉴에서도 처리 결과를 보실 수 있어요.';
+      show($('askForm'), false); show($('receipt'), true); window.scrollTo(0, 0);
+      if (KIOSK) startKioskReset();
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = '문의 보내기';
-      showErr('inqError', errMsg(e));
+      btn.disabled = false; btn.textContent = '문의 접수하기';
+      showErr('askError', errMsg(e));
     });
   });
 
-  $('logoutBtn').addEventListener('click', function () {
-    me = null;
-    $('name').value = ''; $('phone4').value = ''; $('inqContent').value = '';
-    show($('inqDone'), false); show($('inqForm'), true);
-    show($('mainView'), false); show($('loginView'), true);
-  });
+  function resetAsk() {
+    clearInterval(resetTimer); $('kioskHint').textContent = '';
+    $('askForm').reset(); applyTypeHints(); show($('wardBox'), false);
+    var visit = document.querySelector('input[name=method][value="병실로 방문"]'); if (visit) show(visit.closest('.choice'), false);
+    show($('receipt'), false); show($('askForm'), true); window.scrollTo(0, 0);
+    if (KIOSK) { lastName = lastPhone = ''; $('cName').value = $('cPhone4').value = ''; show($('result'), false); }
+  }
+  function startKioskReset() {
+    var left = 30;
+    $('kioskHint').textContent = left + '초 후 처음 화면으로 돌아갑니다.';
+    resetTimer = setInterval(function () {
+      left--; $('kioskHint').textContent = left + '초 후 처음 화면으로 돌아갑니다.';
+      if (left <= 0) { resetAsk(); setTab('ask'); }
+    }, 1000);
+  }
+  $('newBtn').onclick = resetAsk;
+  $('goCheckBtn').onclick = function () {
+    clearInterval(resetTimer);
+    $('cName').value = lastName; $('cPhone4').value = lastPhone;
+    resetAsk(); setTab('check');
+    if (lastName) lookup();
+  };
 
-  function showErr(id, msg) { var el = $(id); el.textContent = msg; show(el, true); }
+  /* 답변 확인 */
+  $('checkForm').addEventListener('submit', function (ev) { ev.preventDefault(); lookup(); });
+  function lookup() {
+    show($('checkError'), false);
+    var name = $('cName').value.trim(), p4 = $('cPhone4').value.trim();
+    if (!name || !/^\d{4}$/.test(p4)) return showErr('checkError', '이름과 휴대폰 뒤 4자리(숫자)를 입력해 주세요.');
+    var btn = $('checkBtn'); btn.disabled = true; btn.textContent = '확인 중…';
+    call('patientLookup', [name, p4]).then(function (res) {
+      btn.disabled = false; btn.textContent = '답변 확인';
+      if (!res.found) { show($('result'), false); return showErr('checkError', '접수된 문의를 찾지 못했습니다. 이름과 번호를 다시 확인해 주세요.'); }
+      $('resultTitle').textContent = res.name + ' 님의 문의 (' + res.items.length + '건)';
+      $('resultList').innerHTML = res.items.map(function (q) {
+        var b = q.status === '완료' ? '<span class="badge b-done">처리 완료</span>'
+              : q.status === '처리중' ? '<span class="badge b-wait">확인 중</span>' : '<span class="badge b-wait">접수됨</span>';
+        return '<div class="inq">' +
+          '<div class="q">' + esc(q.createdAt) + ' · ' + esc(q.id) + b + '</div>' +
+          '<div class="t">' + esc(q.type) + '</div>' +
+          (q.wish ? '<div>📅 ' + esc(q.wish) + '</div>' : '') +
+          (q.content ? '<div class="pre">' + esc(q.content) + '</div>' : '') +
+          (q.answer ? '<div class="a"><b>치료사 답변</b>' + (q.answeredAt ? ' <span class="opt">' + esc(q.answeredAt) + '</span>' : '') + '\n' + esc(q.answer) + '</div>'
+            : q.status !== '완료' ? '<div class="w">치료사가 확인 중입니다. 조금만 기다려 주세요.' + (q.method !== '이 화면에서 확인' ? ' (' + esc(q.method) + ' 예정)' : '') + '</div>' : '') +
+        '</div>';
+      }).join('');
+      show($('result'), true);
+      $('result').scrollIntoView({ behavior:'smooth' });
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = '답변 확인';
+      showErr('checkError', errMsg(e));
+    });
+  }
 </script>
 </body>
 </html>

@@ -12,11 +12,12 @@
   header h1 { margin:0; font-size:19px; }
   main { max-width:960px; margin:0 auto; padding:16px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
-  input, select, textarea { font-size:16px; padding:10px 12px; border:1.5px solid #b9c8cf; border-radius:8px; font-family:inherit; color:var(--ink); background:#fff; }
+  input, textarea { font-size:16px; padding:10px 12px; border:1.5px solid #b9c8cf; border-radius:8px; font-family:inherit; color:var(--ink); background:#fff; }
   textarea { width:100%; min-height:80px; resize:vertical; }
   button { font-size:15px; font-weight:700; padding:10px 16px; border:0; border-radius:8px; background:var(--main); color:#fff; cursor:pointer; font-family:inherit; }
   button.ghost { background:#fff; color:var(--main); border:1.5px solid var(--main); }
   button.ok { background:var(--ok); }
+  button.chip { background:#f1f5f7; color:var(--ink); border:1px solid var(--line); font-weight:500; font-size:14px; padding:6px 10px; }
   button:disabled { opacity:.6; }
   .tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
   .tabs button { background:#fff; color:var(--sub); border:1.5px solid var(--line); }
@@ -25,26 +26,28 @@
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .spacer { flex:1; }
   .meta { color:var(--sub); font-size:14px; }
-  .who { font-weight:700; font-size:17px; }
-  .content { white-space:pre-wrap; background:#f3f6f7; border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .who { font-weight:700; font-size:18px; }
+  .tel { font-weight:700; color:var(--main); text-decoration:none; }
+  .type { font-weight:700; font-size:17px; margin-top:8px; }
+  .wish { background:#fff8e6; color:#6d4c00; border-radius:8px; padding:8px 12px; margin-top:8px; }
+  .content { white-space:pre-wrap; background:#f3f6f7; border-radius:8px; padding:10px 12px; margin:8px 0; }
   .badge { display:inline-block; font-size:13px; font-weight:700; padding:2px 9px; border-radius:20px; }
   .b-new { background:#fdecea; color:#a3261b; } .b-ing { background:#fff3e0; color:var(--warn); } .b-done { background:#e8f5ec; color:var(--ok); }
-  .type { background:var(--soft); color:var(--main); }
+  .b-kind { background:var(--soft); color:var(--main); }
+  .b-call { background:#ede7f6; color:#5e35b1; }
   .error { background:#fdecea; color:#a3261b; border-radius:8px; padding:10px 12px; margin-top:10px; }
   .empty { color:var(--sub); padding:24px; text-align:center; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
-  th { font-size:14px; color:var(--sub); }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
   .login { max-width:360px; margin:60px auto; }
   .login input { width:100%; margin:8px 0 12px; }
   .login button { width:100%; }
   .done-answer { background:var(--soft); border-radius:8px; padding:10px 12px; white-space:pre-wrap; }
+  .quick { margin:8px 0 6px; }
 </style>
 </head>
 <body>
 <header>
-  <h1><?= hospitalName ?> · 치료사 관리</h1>
+  <h1><?= hospitalName ?> · 문의 관리</h1>
   <div class="row hidden" id="headRight">
     <span class="meta" style="color:#cfe0e8" id="lastSync"></span>
     <button class="ghost" style="background:transparent;color:#fff;border-color:#fff" id="logoutBtn">로그아웃</button>
@@ -63,52 +66,45 @@
 
   <section id="appView" class="hidden">
     <div class="tabs">
-      <button data-tab="미처리" class="on">미처리 문의<span class="count hidden" id="openCount"></span></button>
+      <button data-tab="미처리" class="on">미처리<span class="count hidden" id="openCount"></span></button>
       <button data-tab="완료">처리 완료</button>
-      <button data-tab="전체">전체 문의</button>
-      <button data-tab="일정">일정 보기</button>
+      <button data-tab="전체">전체</button>
     </div>
-
-    <div id="inqView">
-      <div class="row" style="margin-bottom:10px">
-        <label class="meta">처리자 이름</label>
-        <input id="handler" placeholder="예: 김치료" style="width:140px">
-        <span class="spacer"></span>
-        <button class="ghost" id="refreshBtn">새로고침</button>
-      </div>
-      <div id="inqList"></div>
+    <div class="row" style="margin-bottom:10px">
+      <span class="meta">처리자</span>
+      <input id="handler" placeholder="예: 김치료" style="width:130px">
+      <input id="search" placeholder="이름·병동 검색" style="width:170px">
+      <span class="spacer"></span>
+      <a id="sheetLink" target="_blank" class="meta">스프레드시트 열기 ↗</a>
+      <button class="ghost" id="refreshBtn">새로고침</button>
     </div>
-
-    <div id="schView" class="hidden">
-      <div class="card">
-        <div class="row">
-          <input type="date" id="schDate">
-          <button class="ghost" id="todayBtn">오늘</button>
-          <span class="spacer"></span>
-          <a id="sheetLink" target="_blank" class="meta">스프레드시트에서 일정 수정 ↗</a>
-        </div>
-        <div id="schList" style="margin-top:12px"></div>
-      </div>
-    </div>
+    <div id="inqList"></div>
   </section>
 </main>
 
 <script>
-  // 일부 브라우저/샌드박스에서는 저장소 접근이 막혀 있으므로 안전하게 감쌉니다
-  function store(kind) {
+  // 자주 쓰는 답변 (필요에 맞게 고쳐 쓰세요)
+  var QUICK = [
+    '__월 __일 __시로 예약되었습니다.',
+    '요청하신 대로 __월 __일 __시로 변경되었습니다.',
+    '담당 치료사를 ___ 선생님으로 변경했습니다.',
+    '퇴원 전 마지막 치료는 __일 __시, 퇴원 후 외래 치료는 __일 __시로 조정했습니다.',
+    '예약이 취소되었습니다.',
+    '해당 시간은 예약이 어렵습니다. 가능한 시간: '
+  ];
+
+  function store(kind) {   // 일부 브라우저/샌드박스에서는 저장소 접근이 막혀 있어 안전하게 감쌈
     try { var s = window[kind]; s.getItem('x'); return s; }
     catch (e) { var m = {}; return { getItem: function (k) { return m[k] || null; }, setItem: function (k, v) { m[k] = v; }, removeItem: function (k) { delete m[k]; } }; }
   }
   var SS = store('sessionStorage'), LS = store('localStorage');
   var pw = SS.getItem('adminPw') || '';
-  var tab = '미처리';
-  var items = [];
-  var timer = null;
+  var tab = '미처리', items = [], timer = null;
 
   function $(id) { return document.getElementById(id); }
   function show(el, on) { el.classList.toggle('hidden', !on); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
-  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, ''); }
+  function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''); }
   function call(fn, args) {
     return new Promise(function (res, rej) {
       var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
@@ -118,6 +114,7 @@
 
   $('handler').value = LS.getItem('handlerName') || '';
   $('handler').addEventListener('change', function () { LS.setItem('handlerName', this.value.trim()); });
+  $('search').addEventListener('input', render);
 
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -129,34 +126,43 @@
     }).then(function () { btn.disabled = false; });
   });
 
-  $('logoutBtn').onclick = function () {
+  function logout(msg) {
     SS.removeItem('adminPw'); pw = ''; clearInterval(timer);
     show($('appView'), false); show($('headRight'), false); show($('loginView'), true);
-  };
+    if (msg) { $('loginError').textContent = msg; show($('loginError'), true); }
+  }
+  $('logoutBtn').onclick = function () { logout(); };
 
   function enter() {
     show($('loginView'), false); show($('appView'), true); show($('headRight'), true);
-    loadInquiries();
+    load();
     clearInterval(timer);
-    timer = setInterval(function () { if (tab !== '일정' && !document.querySelector('textarea:focus')) loadInquiries(); }, 60000);
+    // 1분마다 자동 갱신 (답변 작성 중에는 건너뜀)
+    timer = setInterval(function () { if (!document.querySelector('textarea:focus') && !anyDraft()) load(); }, 60000);
   }
+  function anyDraft() {
+    return Array.prototype.some.call(document.querySelectorAll('textarea[data-id]'), function (t) {
+      var q = byId(t.dataset.id); return q && t.value !== q.answer;
+    });
+  }
+  function byId(id) { return items.filter(function (x) { return x.id === id; })[0]; }
 
   document.querySelectorAll('.tabs button').forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on'); tab = b.dataset.tab;
-      show($('inqView'), tab !== '일정'); show($('schView'), tab === '일정');
-      if (tab === '일정') loadSchedule(); else loadInquiries();
+      b.classList.add('on'); tab = b.dataset.tab; load();
     };
   });
-  $('refreshBtn').onclick = loadInquiries;
+  $('refreshBtn').onclick = load;
 
-  function loadInquiries() {
+  function load() {
     call('adminListInquiries', [pw, tab]).then(function (res) {
       items = res.items;
+      $('sheetLink').href = res.sheetUrl;
       var c = $('openCount'); c.textContent = res.openCount; show(c, res.openCount > 0);
+      document.title = (res.openCount ? '(' + res.openCount + ') ' : '') + '문의 관리';
       $('lastSync').textContent = '갱신 ' + new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' });
-      renderInquiries();
+      render();
     }).catch(handleErr);
   }
 
@@ -164,60 +170,66 @@
     return s === '완료' ? '<span class="badge b-done">완료</span>' : s === '처리중' ? '<span class="badge b-ing">처리중</span>' : '<span class="badge b-new">새 문의</span>';
   }
 
-  function renderInquiries() {
-    if (!items.length) { $('inqList').innerHTML = '<div class="card empty">' + (tab === '미처리' ? '처리할 문의가 없습니다 👍' : '문의가 없습니다.') + '</div>'; return; }
-    $('inqList').innerHTML = items.map(function (q) {
-      var head = '<div class="row"><span class="who">' + esc(q.name) + '</span><span class="meta">(' + esc(q.phone4) + ')</span>' +
-        '<span class="badge type">' + esc(q.type) + '</span>' + badge(q.status) +
-        '<span class="spacer"></span><span class="meta">' + esc(q.createdAt) + ' · ' + esc(q.id) + '</span></div>' +
-        '<div class="content">' + esc(q.content) + '</div>';
+  function render() {
+    var term = $('search').value.trim().replace(/\s+/g, '');
+    var list = term ? items.filter(function (q) { return (q.name + q.ward + q.phone).replace(/\s+/g, '').indexOf(term) >= 0; }) : items;
+    if (!list.length) { $('inqList').innerHTML = '<div class="card empty">' + (tab === '미처리' && !term ? '처리할 문의가 없습니다 👍' : '문의가 없습니다.') + '</div>'; return; }
+    $('inqList').innerHTML = list.map(function (q) {
+      var id = esc(q.id);
+      var head =
+        '<div class="row">' +
+          '<span class="who">' + esc(q.name) + '</span>' +
+          '<a class="tel" href="tel:' + esc(q.phone.replace(/\D/g, '')) + '">' + esc(q.phone) + '</a>' +
+          '<span class="badge b-kind">' + esc(q.kind) + (q.ward ? ' · ' + esc(q.ward) : '') + '</span>' +
+          (q.method !== '이 화면에서 확인' ? '<span class="badge b-call">' + esc(q.method) + ' 요청</span>' : '') +
+          badge(q.status) +
+          '<span class="spacer"></span><span class="meta">' + esc(q.createdAt) + ' · ' + id + '</span>' +
+        '</div>' +
+        '<div class="type">' + esc(q.type) + '</div>' +
+        (q.wish ? '<div class="wish">📅 ' + esc(q.wish) + '</div>' : '') +
+        (q.content ? '<div class="content">' + esc(q.content) + '</div>' : '');
       if (q.status === '완료') {
         return '<div class="card">' + head +
           (q.answer ? '<div class="done-answer"><b>답변</b> ' + esc(q.answer) + '</div>' : '') +
           '<div class="row" style="margin-top:8px"><span class="meta">' + esc(q.handler) + ' · ' + esc(q.answeredAt) + '</span><span class="spacer"></span>' +
-          '<button class="ghost" data-act="reopen" data-id="' + esc(q.id) + '">다시 열기</button></div></div>';
+          '<button class="ghost" data-act="reopen" data-id="' + id + '">다시 열기</button></div></div>';
       }
       return '<div class="card">' + head +
-        '<textarea id="ans-' + esc(q.id) + '" placeholder="환자에게 보일 답변 (예: 화요일 15시로 변경해 드렸습니다)">' + esc(q.answer) + '</textarea>' +
-        '<div class="row" style="margin-top:8px"><span class="spacer"></span>' +
-        (q.status !== '처리중' ? '<button class="ghost" data-act="ing" data-id="' + esc(q.id) + '">확인 중으로 표시</button>' : '') +
-        '<button class="ok" data-act="done" data-id="' + esc(q.id) + '">답변 저장 · 처리 완료</button></div></div>';
+        '<div class="row quick">' + QUICK.map(function (t, i) { return '<button class="chip" data-quick="' + i + '" data-id="' + id + '">' + esc(t.length > 18 ? t.slice(0, 18) + '…' : t) + '</button>'; }).join('') + '</div>' +
+        '<textarea data-id="' + id + '" placeholder="환자에게 보일 답변 (전화/방문으로 안내했다면 그 내용을 간단히 적어 두세요)">' + esc(q.answer) + '</textarea>' +
+        '<div class="row" style="margin-top:8px">' +
+          (q.status === '처리중' && q.handler ? '<span class="meta">' + esc(q.handler) + ' 님 확인 중</span>' : '') +
+          '<span class="spacer"></span>' +
+          (q.status !== '처리중' ? '<button class="ghost" data-act="ing" data-id="' + id + '">내가 확인 중</button>' : '') +
+          '<button class="ok" data-act="done" data-id="' + id + '">답변 저장 · 처리 완료</button>' +
+        '</div></div>';
     }).join('');
   }
 
   $('inqList').addEventListener('click', function (e) {
+    var qb = e.target.closest('button[data-quick]');
+    if (qb) {
+      var ta = document.querySelector('textarea[data-id="' + qb.dataset.id + '"]');
+      ta.value = (ta.value ? ta.value + '\n' : '') + QUICK[Number(qb.dataset.quick)];
+      ta.focus(); var p = ta.value.indexOf('__'); if (p >= 0) ta.setSelectionRange(p, p + 2);
+      return;
+    }
     var b = e.target.closest('button[data-act]'); if (!b) return;
-    var id = b.dataset.id, act = b.dataset.act;
-    var q = items.filter(function (x) { return x.id === id; })[0];
-    var ta = document.getElementById('ans-' + id);
-    var answer = ta ? ta.value.trim() : (q ? q.answer : '');
+    var id = b.dataset.id, act = b.dataset.act, q = byId(id);
+    var t = document.querySelector('textarea[data-id="' + id + '"]');
+    var answer = t ? t.value.trim() : (q ? q.answer : '');
     var handler = $('handler').value.trim();
-    if (act === 'done' && !handler) { alert('처리자 이름을 먼저 입력해 주세요.'); $('handler').focus(); return; }
-    if (act === 'done' && !answer && !confirm('답변 없이 완료 처리할까요? (환자 화면에는 "답변 완료"만 표시됩니다)')) return;
-    var status = act === 'done' ? '완료' : act === 'ing' ? '처리중' : '처리중';
+    if (act !== 'reopen' && !handler) { alert('처리자 이름을 먼저 입력해 주세요.'); $('handler').focus(); return; }
+    if (act === 'done' && /__/.test(answer)) { alert('답변의 빈칸(__)을 채워 주세요.'); t.focus(); return; }
+    if (act === 'done' && !answer && !confirm('답변 없이 완료 처리할까요?')) return;
     b.disabled = true;
-    call('adminUpdateInquiry', [pw, id, status, answer, handler]).then(loadInquiries).catch(function (err) { b.disabled = false; handleErr(err); });
+    call('adminUpdateInquiry', [pw, id, act === 'done' ? '완료' : '처리중', answer, handler || (q && q.handler) || ''])
+      .then(load).catch(function (err) { b.disabled = false; handleErr(err); });
   });
-
-  function today() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
-  $('schDate').value = today();
-  $('schDate').onchange = loadSchedule;
-  $('todayBtn').onclick = function () { $('schDate').value = today(); loadSchedule(); };
-
-  function loadSchedule() {
-    call('adminSchedule', [pw, $('schDate').value]).then(function (res) {
-      $('sheetLink').href = res.sheetUrl;
-      $('schList').innerHTML = res.items.length ?
-        '<table><tr><th>시간</th><th>환자</th><th>치료사</th><th>내용</th><th>상태</th></tr>' +
-        res.items.map(function (r) { return '<tr><td><b>' + esc(r.time) + '</b></td><td>' + esc(r.name) + '</td><td>' + esc(r.therapist) + '</td><td>' + esc(r.treatment) + '</td><td>' + esc(r.status) + '</td></tr>'; }).join('') + '</table>'
-        : '<div class="empty">이 날짜의 일정이 없습니다.</div>';
-    }).catch(handleErr);
-  }
 
   function handleErr(err) {
     var m = errMsg(err);
-    if (m.indexOf('비밀번호') >= 0) { $('logoutBtn').onclick(); $('loginError').textContent = m; show($('loginError'), true); }
-    else alert(m);
+    if (m.indexOf('비밀번호') >= 0) logout(m); else alert(m);
   }
 
   if (pw) enter();
