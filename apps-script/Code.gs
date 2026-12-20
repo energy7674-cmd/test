@@ -39,14 +39,14 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   var file = p.page === 'admin' ? 'Admin' : 'Patient';
   var tpl = HtmlService.createTemplateFromFile(file);
-  tpl.hospitalName = getSetting_('병원명') || '도수치료실';
+  tpl.hospitalName = getSetting_('병원명') || '재활치료실';
   tpl.deskPhone = getSetting_('치료실전화번호') || '';
   tpl.inquiryTypes = INQUIRY_TYPES;
   tpl.patientKinds = PATIENT_KINDS;
   tpl.replyMethods = REPLY_METHODS;
   tpl.kiosk = p.kiosk === '1';
   return tpl.evaluate()
-    .setTitle(file === 'Admin' ? '문의 관리 (치료사)' : '도수치료실 문의하기')
+    .setTitle(file === 'Admin' ? '문의 관리 (치료사)' : '재활치료실 문의하기')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
 }
@@ -186,7 +186,7 @@ function setup() {
   var set = ss.getSheetByName(SHEET_SETTINGS) || ss.insertSheet(SHEET_SETTINGS);
   if (set.getLastRow() === 0) {
     set.appendRow(['항목', '값', '설명']);
-    set.appendRow(['병원명', 'OO암병원 도수치료실', '화면 상단에 표시']);
+    set.appendRow(['병원명', 'OO암병원 재활치료실', '화면 상단에 표시']);
     set.appendRow(['치료실전화번호', '02-000-0000', '급한 문의용 전화번호 (비워두면 표시 안 함)']);
     set.appendRow(['알림이메일', '', '새 문의가 오면 메일 알림 (비워두면 알림 없음, 쉼표로 여러 명)']);
     styleHeader_(set, 3);

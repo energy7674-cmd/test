@@ -17,7 +17,7 @@ const settings = {
   port: Number(env.PORT) || 3000,
   databaseUrl: env.DATABASE_URL || '',
   adminPassword: env.ADMIN_PASSWORD || '',
-  hospitalName: env.HOSPITAL_NAME || '도수치료실',
+  hospitalName: env.HOSPITAL_NAME || '재활치료실',
   deskPhone: env.DESK_PHONE || '',
   timeZone: env.TZ_NAME || 'Asia/Seoul'
 };
