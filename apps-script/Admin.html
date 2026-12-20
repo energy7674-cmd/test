@@ -71,8 +71,8 @@
       <button data-tab="전체">전체</button>
     </div>
     <div class="row" style="margin-bottom:10px">
-      <span class="meta">처리자</span>
-      <input id="handler" placeholder="예: 김치료" style="width:130px">
+      <label class="meta" for="handler">처리자 이름</label>
+      <input id="handler" placeholder="이름 입력" maxlength="10" style="width:120px">
       <input id="search" placeholder="이름·전화번호 검색" style="width:170px">
       <span class="spacer"></span>
       <a id="sheetLink" target="_blank" class="meta hidden">스프레드시트 열기 ↗</a>
@@ -203,7 +203,7 @@
       if (q.status === '완료') {
         return '<div class="card">' + head +
           (q.answer ? '<div class="done-answer"><b>답변</b> ' + esc(q.answer) + '</div>' : '') +
-          '<div class="row" style="margin-top:8px"><span class="meta">' + esc(q.handler) + ' · ' + esc(q.answeredAt) + '</span><span class="spacer"></span>' +
+          '<div class="row" style="margin-top:8px"><span class="meta">처리: ' + esc(q.handler) + ' · ' + esc(q.answeredAt) + '</span><span class="spacer"></span>' +
           '<button class="ghost" data-act="reopen" data-id="' + id + '">다시 열기</button></div></div>';
       }
       return '<div class="card">' + head +
@@ -231,7 +231,7 @@
     var t = document.querySelector('textarea[data-id="' + id + '"]');
     var answer = t ? t.value.trim() : (q ? q.answer : '');
     var handler = $('handler').value.trim();
-    if (act !== 'reopen' && !handler) { alert('처리자 이름을 먼저 입력해 주세요.'); $('handler').focus(); return; }
+    if (act !== 'reopen' && !handler) { alert('위쪽 [처리자 이름] 칸에 본인 이름을 먼저 적어 주세요.'); $('handler').focus(); return; }
     if (act === 'done' && /__/.test(answer)) { alert('답변의 빈칸(__)을 채워 주세요.'); t.focus(); return; }
     if (act === 'done' && !answer && !confirm('답변 없이 완료 처리할까요?')) return;
     b.disabled = true;
