@@ -33,7 +33,7 @@ for (const [label, make] of backends) {
       // 화면이 정상적으로 나오고 google.script.run 연결 코드가 들어가 있는지
       const html = await (await fetch(s.base + '/')).text();
       assert.match(html, /OO암병원 도수치료실/);
-      assert.match(html, /퇴원 일정 변경에 따른 예약 조정/);
+      assert.match(html, /일정 변경에 따른 예약 조정 문의/);
       assert.match(html, /window\.google = /);
       assert.match(await (await fetch(s.base + '/admin')).text(), /문의 관리/);
       assert.match(await (await fetch(s.base + '/kiosk')).text(), /var KIOSK = true/);
@@ -44,7 +44,7 @@ for (const [label, make] of backends) {
 
       // 접수 2건
       r = await s.call('submitInquiry', { name: '홍 길동', phone: '01012345678', kind: '입원', ward: '7병동 712호',
-        type: '퇴원 일정 변경에 따른 예약 조정', wish: '12월 24일 오전 퇴원', content: '=HYPERLINK("x")', method: '병실로 방문' });
+        type: '일정 변경에 따른 예약 조정 문의', wish: '12월 24일 오전 퇴원', content: '=HYPERLINK("x")', method: '병실로 방문' });
       assert.equal(r.status, 200, JSON.stringify(r.body)); const id1 = r.body.result.id;
       assert.match(id1, /^\d{4}-[0-9A-F]{4}$/);
       r = await s.call('submitInquiry', { name: '이영희', phone: '010-9876-5432', kind: '외래', type: '없는유형', content: '예약이 언제 되었나요?', method: '전화로 연락' });
